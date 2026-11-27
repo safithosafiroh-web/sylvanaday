@@ -1,0 +1,1087 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Book of Sylvana</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --cream: #f2eddf;
+  --paper: #f8f5eb;
+  --sage: #c6cebb;
+  --sage-dark: #929f83;
+  --olive: #58664a;
+  --olive-dark: #3e4b36;
+  --ink: #555847;
+  --line: #c9c1aa;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  background: #e7e7d9;
+  color: var(--ink);
+  font-family: 'Cormorant Garamond', serif;
+}
+
+button { font-family: inherit; cursor: pointer; }
+
+/* BENTUK BUKU */
+.book {
+  position: relative;
+  width: min(1050px, 100vw);
+  height: 100dvh;
+  margin: auto;
+  perspective: 1800px;
+  background: var(--paper);
+  overflow: hidden;
+  box-shadow: 0 0 35px #514c3920;
+}
+
+.book::before {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  top: 0; bottom: 0; left: 0;
+  width: 13px;
+  background: linear-gradient(90deg,#77745f35,#fff9e8 45%,#b9b39f55);
+  pointer-events: none;
+}
+
+.book::after {
+  content: "";
+  position: absolute;
+  z-index: 19;
+  top: 0; right: 0;
+  width: 5px; height: 100%;
+  background: repeating-linear-gradient(to bottom,#c9c1aa 0 2px,#f8f5eb 2px 4px);
+  pointer-events: none;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  padding: clamp(28px,5vw,65px);
+  padding-left: clamp(35px,6vw,75px);
+  background:
+    radial-gradient(ellipse at 10% 10%,#dce1d1 0,transparent 32%),
+    radial-gradient(ellipse at 95% 95%,#e5e0cd 0,transparent 30%),
+    repeating-linear-gradient(0deg,transparent 0 5px,#9d987b08 6px),
+    var(--paper);
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px solid #c9c1aa80;
+  pointer-events: none;
+}
+
+.page::after {
+  content: "✳";
+  position: absolute;
+  right: 35px;
+  bottom: 23px;
+  color: #a4ad94;
+  font-size: 17px;
+  pointer-events: none;
+}
+
+.page.active { display: flex; z-index: 2; }
+.page.turn-out { display: flex; z-index: 4; animation: pageOut .8s ease-in forwards; }
+.page.turn-in { display: flex; z-index: 3; animation: pageIn .8s ease-out both; }
+
+@keyframes pageOut {
+  to { transform: rotateY(-85deg); filter: brightness(.78); }
+}
+
+@keyframes pageIn {
+  from { transform: rotateY(85deg); filter: brightness(.8); }
+  to { transform: rotateY(0); filter: brightness(1); }
+}
+
+.page-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* TULISAN DAN TOMBOL */
+.eyebrow {
+  color: var(--sage-dark);
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.ornament {
+  color: var(--sage-dark);
+  letter-spacing: 9px;
+  font-size: 16px;
+  margin: 15px 0;
+}
+
+.script {
+  font-family: 'Caveat', cursive;
+  color: #829075;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: auto;
+  padding-top: 17px;
+  flex-shrink: 0;
+}
+
+.nav button, .open-button, .submit-button {
+  border: 1px solid #aab49d;
+  background: #e4e8dc;
+  color: var(--olive-dark);
+  padding: 9px 22px;
+  font-size: 15px;
+  transition: .25s;
+}
+
+.nav button:hover, .open-button:hover, .submit-button:hover {
+  background: var(--olive);
+  color: white;
+}
+
+.counter {
+  color: #8b927d;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+/* MUSIK */
+#musicButton {
+  position: fixed;
+  z-index: 100;
+  top: 22px;
+  right: 25px;
+  width: 39px;
+  height: 39px;
+  border: 1px solid #aab49d;
+  border-radius: 50%;
+  background: #f2eddf;
+  color: var(--olive);
+  font-size: 17px;
+}
+
+/* COVER - TETAP */
+#cover {
+  background:
+    radial-gradient(ellipse at 15% 15%,#cbd4c0,transparent 40%),
+    radial-gradient(ellipse at 90% 90%,#dcd9c5,transparent 40%),
+    #e9e8d9;
+}
+
+.cover-content {
+  margin: auto;
+  width: min(650px,92%);
+  padding: clamp(35px,7vw,75px) 25px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid #c5bea7;
+  outline: 1px solid #c5bea7;
+  outline-offset: 8px;
+  box-shadow: 0 12px 30px #565b4520;
+  position: relative;
+}
+
+.cover-content::before, .cover-content::after {
+  content: "❧";
+  position: absolute;
+  color: #9ba78b;
+  font-size: 35px;
+}
+
+.cover-content::before { top: 12px; left: 17px; }
+.cover-content::after { bottom: 12px; right: 17px; transform: rotate(180deg); }
+
+.cover-title {
+  font: clamp(43px,7vw,76px)/1.08 'Playfair Display',serif;
+  color: var(--olive);
+  margin: 23px 0;
+}
+
+.cover-subtitle {
+  font: 25px 'Caveat',cursive;
+  color: #879276;
+}
+
+.cover-bottom {
+  margin-top: 27px;
+  color: #929780;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.open-button { margin-top: 28px; }
+
+/* JUDUL GALERI */
+.heading {
+  text-align: center;
+  flex-shrink: 0;
+  margin-bottom: 18px;
+}
+
+.heading h2 {
+  color: var(--olive);
+  font: clamp(28px,4vw,43px) 'Playfair Display',serif;
+  margin: 8px 0;
+}
+
+.heading .script { font-size: 22px; }
+
+/* GALERI */
+.gallery-page {
+  background:
+    radial-gradient(ellipse at 5% 5%,#dce2d3,transparent 35%),
+    radial-gradient(ellipse at 95% 95%,#e8e1cf,transparent 35%),
+    var(--paper);
+}
+
+/* GRID LAPTOP: DIBUAT LEBIH SEMPIT */
+.gallery-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-rows: repeat(2,minmax(0,1fr));
+  gap: 15px;
+  width: min(480px,100%);
+  margin: 0 auto;
+  padding: 8px 5px;
+  justify-items: center;
+  align-items: center;
+}
+
+/* POLAROID LAPTOP: LEBIH KECIL DAN RAMPING */
+.photo-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  width: min(100%,190px);
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: .82;
+  justify-self: center;
+  align-self: center;
+  padding: 7px 7px 0;
+  background: #fffdf5;
+  border: 1px solid #d5cdb8;
+  box-shadow: 0 5px 14px #4e493526;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  cursor: pointer;
+  transition: transform .3s ease, box-shadow .3s ease;
+  animation: polaroidFloat 4s ease-in-out infinite;
+}
+
+.photo-card:nth-child(2) { animation-delay: -.8s; }
+.photo-card:nth-child(3) { animation-delay: -1.5s; }
+.photo-card:nth-child(4) { animation-delay: -2.2s; }
+
+@keyframes polaroidFloat {
+  0%,100% { transform: translateY(0) rotate(-.5deg); }
+  50% { transform: translateY(-4px) rotate(.5deg); }
+}
+
+.photo-card:hover {
+  transform: translateY(-7px) rotate(0deg) scale(1.025);
+  box-shadow: 0 12px 22px #4e493535;
+  z-index: 5;
+}
+
+.photo-card:active {
+  transform: scale(.97);
+}
+
+.photo-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #e9e8dc;
+  border: 1px solid #e0dac9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* FOTO UTUH, TIDAK TERPOTONG */
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #e9e8dc;
+  cursor: pointer;
+  transition: transform .45s ease;
+}
+
+.photo-card:hover .photo-frame img {
+  transform: scale(1.035);
+}
+
+.photo-card figcaption {
+  flex-shrink: 0;
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #77836a;
+  font: 17px 'Caveat',cursive;
+  padding: 3px 2px 5px;
+}
+
+.photo-hint {
+  position: absolute;
+  right: 7px;
+  bottom: 38px;
+  z-index: 2;
+  background: #f2eddfdc;
+  color: #647354;
+  border: 1px solid #c9cfbd;
+  border-radius: 20px;
+  padding: 3px 8px;
+  font: 11px 'Cormorant Garamond',serif;
+  letter-spacing: .5px;
+  pointer-events: none;
+}
+
+.photo-card::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 38px;
+  height: 11px;
+  background: #c5ceb8;
+  opacity: .85;
+}
+
+.photo-card::after {
+  content: "✧";
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  bottom: 8px;
+  color: #a2ad91;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* TEKA-TEKI */
+#puzzle, #envelopePage {
+  background:
+    radial-gradient(ellipse at 10% 10%,#dce2d3,transparent 35%),
+    radial-gradient(ellipse at 95% 95%,#e8e1cf,transparent 35%),
+    var(--paper);
+}
+
+.puzzle-card {
+  width: min(590px,95%);
+  margin: auto;
+  padding: clamp(28px,5vw,55px);
+  text-align: center;
+  background: #fbf8ef;
+  border: 1px solid #d0c8b3;
+  outline: 1px solid #d0c8b3;
+  outline-offset: 6px;
+  box-shadow: 0 8px 20px #514d3c18;
+}
+
+.puzzle-card h2 {
+  color: var(--olive);
+  font: clamp(32px,5vw,46px) 'Playfair Display',serif;
+  margin: 13px 0;
+}
+
+.clue {
+  max-width: 450px;
+  margin: 20px auto;
+  color: #626b56;
+  font-size: 20px;
+  line-height: 1.55;
+}
+
+#answer {
+  width: min(290px,100%);
+  padding: 12px;
+  border: 1px solid #b8c1aa;
+  background: #fffdf7;
+  color: var(--olive-dark);
+  text-align: center;
+  font: 17px 'Cormorant Garamond',serif;
+  letter-spacing: 3px;
+  outline: none;
+}
+
+#answer:focus { border-color: var(--olive); }
+.submit-button { margin-top: 13px; }
+
+#feedback {
+  min-height: 27px;
+  margin-top: 13px;
+  font: 19px 'Caveat',cursive;
+  color: var(--olive);
+}
+
+/* AMPLOP */
+.envelope-area { margin: auto; text-align: center; }
+
+.envelope-area h2 {
+  color: var(--olive);
+  font: clamp(30px,5vw,46px) 'Playfair Display',serif;
+  margin: 13px 0;
+}
+
+.envelope-area .script { font-size: 22px; }
+
+.envelope {
+  position: relative;
+  width: min(330px,75vw);
+  height: 195px;
+  margin: 30px auto;
+  cursor: pointer;
+  filter: drop-shadow(0 8px 9px #514b3825);
+}
+
+.env-back {
+  position: absolute;
+  inset: 0;
+  background: #e6dfcc;
+  border: 1px solid #c7bea6;
+}
+
+.env-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #bdc8af;
+  clip-path: polygon(0 0,50% 60%,100% 0,100% 100%,0 100%);
+}
+
+.env-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #8e9c7e;
+  clip-path: polygon(0 0,100% 0,50% 65%);
+  transform-origin: top;
+  transition: transform .7s ease;
+}
+
+.env-seal {
+  position: absolute;
+  z-index: 5;
+  top: 61%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #667653;
+  color: #f8f4e8;
+  font-size: 23px;
+}
+
+.envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+.envelope.open .env-seal { opacity: 0; }
+
+.envelope-hint {
+  color: #8c957d;
+  font: 18px 'Caveat',cursive;
+}
+
+/* SURAT + WISHES */
+#letterPage { overflow-y: auto; }
+
+.letter-paper {
+  width: min(720px,100%);
+  margin: auto;
+  padding: clamp(24px,5vw,55px);
+  background:
+    repeating-linear-gradient(to bottom,transparent 0 32px,#a6ae9418 33px),
+    #fbf8ef;
+  border: 1px solid #d3cbb7;
+  box-shadow: 0 8px 25px #514d3c18;
+}
+
+.letter-paper h2 {
+  color: var(--olive);
+  font: 36px 'Caveat',cursive;
+  margin: 13px 0;
+}
+
+.letter-paper p {
+  color: #535d4a;
+  font-size: 19px;
+  line-height: 1.65;
+  margin: 13px 0;
+}
+
+.letter-paper .ending {
+  color: #78876a;
+  text-align: center;
+  font: 27px 'Caveat',cursive;
+  margin-top: 22px;
+}
+
+.letter-paper .signature {
+  color: #78876a;
+  text-align: right;
+  font: 24px 'Caveat',cursive;
+}
+
+.letter-nav {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* FOTO BESAR */
+#photoLightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #252b22ed;
+}
+
+#photoLightbox.show { display: flex; }
+
+.lightbox-frame {
+  max-width: 92vw;
+  max-height: 90dvh;
+  padding: 12px 12px 38px;
+  background: #fffdf5;
+  border: 1px solid #d5cdb8;
+  box-shadow: 0 12px 40px #0006;
+  animation: photoOpen .35s ease;
+}
+
+@keyframes photoOpen {
+  from { opacity: 0; transform: scale(.88) rotate(-2deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+#largePhoto {
+  display: block;
+  max-width: min(78vw,650px);
+  max-height: 76dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.lightbox-caption {
+  text-align: center;
+  padding-top: 7px;
+  color: #77836a;
+  font: 19px 'Caveat',cursive;
+}
+
+#photoLightbox button {
+  position: absolute;
+  top: 15px;
+  right: 22px;
+  border: 0;
+  background: none;
+  color: white;
+  font-size: 35px;
+}
+
+/* RESPONSIVE HP DAN TABLET */
+@media (max-width: 650px) {
+  .book { width: 100vw; height: 100dvh; }
+
+  .page { padding: 42px 19px 20px 27px; }
+  .page::before { inset: 12px; }
+  .page::after { right: 20px; bottom: 14px; }
+
+  #musicButton {
+    top: 12px;
+    right: 15px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .cover-content {
+    width: 90%;
+    padding: 45px 15px;
+  }
+
+  .cover-title { font-size: clamp(40px,10vw,56px); }
+
+  .heading { margin-bottom: 8px; }
+  .heading h2 { font-size: clamp(22px,6vw,27px); }
+  .heading .script { font-size: 18px; }
+
+  .gallery-grid {
+    width: 100%;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: repeat(2,minmax(0,1fr));
+    gap: 12px;
+    padding: 7px 4px;
+  }
+
+  .photo-card {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    aspect-ratio: auto;
+    padding: 6px 6px 0;
+  }
+
+  .photo-card figcaption {
+    min-height: 31px;
+    font-size: 15px;
+  }
+
+  .photo-hint {
+    right: 5px;
+    bottom: 36px;
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .nav { gap: 12px; padding-top: 10px; }
+  .nav button { padding: 8px 15px; font-size: 14px; }
+  .clue { font-size: 18px; }
+
+  .envelope { height: 165px; }
+
+  .letter-paper { padding: 22px 18px; }
+  .letter-paper h2 { font-size: 31px; }
+  .letter-paper p { font-size: 17px; }
+}
+
+/* HP PENDEK */
+@media (max-width: 650px) and (max-height: 700px) {
+  .page { padding-top: 34px; padding-bottom: 13px; }
+  .heading { margin-bottom: 5px; }
+  .heading h2 { font-size: 22px; margin: 4px 0; }
+  .heading .script { font-size: 15px; }
+  .gallery-grid { gap: 9px; }
+  .photo-card figcaption { min-height: 27px; font-size: 13px; }
+  .photo-hint { bottom: 32px; }
+  .nav { padding-top: 6px; }
+  .puzzle-card { padding: 20px; }
+  .clue { margin: 12px auto; font-size: 16px; }
+  .envelope { margin: 17px auto; height: 145px; }
+}
+
+/* LAPTOP: POLAROID LEBIH KECIL */
+@media (min-width: 651px) {
+  .gallery-grid {
+    width: min(460px,100%);
+    gap: 12px;
+  }
+
+  .photo-card {
+    width: min(100%,180px);
+  }
+}
+
+/* LAPTOP LAYAR PENDEK */
+@media (min-width: 651px) and (max-height: 650px) {
+  .page { padding-top: 25px; padding-bottom: 18px; }
+  .heading { margin-bottom: 8px; }
+  .heading h2 { margin: 4px 0; }
+  .gallery-grid {
+    width: min(390px,100%);
+    gap: 8px;
+  }
+  .photo-card { width: min(100%,155px); }
+  .photo-card figcaption { min-height: 25px; font-size: 15px; }
+  .nav { padding-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<button id="musicButton" aria-label="Play or pause music">♫</button>
+<audio id="music" src="music.mp3" preload="auto" loop></audio>
+
+<main class="book">
+
+  <!-- COVER -->
+  <section class="page active" id="cover">
+    <div class="page-content">
+      <div class="cover-content">
+        <p class="eyebrow">A special little collection</p>
+        <div class="ornament">— ✧ —</div>
+        <h1 class="cover-title">A little book<br>of Sylvana</h1>
+        <p class="cover-subtitle">memories, wishes & little things</p>
+        <div class="ornament">♡　✧　♡</div>
+        <p class="cover-bottom">MADE WITH LOVE, JUST FOR YOU</p>
+        <button class="open-button" onclick="openBook()">Open Book</button>
+      </div>
+      <div class="nav"><span class="counter">01 / 06</span></div>
+    </div>
+  </section>
+
+  <!-- GALERI 1 -->
+  <section class="page gallery-page" id="gallery1">
+    <div class="page-content">
+      <header class="heading">
+        <p class="eyebrow">Chapter one · little memories</p>
+        <h2>Beautiful Little Moments</h2>
+        <p class="script">every picture holds a little story</p>
+      </header>
+
+      <div class="gallery-grid">
+        <figure class="photo-card" onclick="showPhoto(this)">
+          <div class="photo-frame"><img src="photo1.png" alt="Sylvana photo 1"></div>
+          <figcaption>little moments ♡</figcaption>
+          <span class="photo-hint">tap to view</span>
+        </figure>
+
+        <figure class="photo-card" onclick="showPhoto(this)">
+          <div class="photo-frame"><img src="photo2.png" alt="Sylvana photo 2"></div>
+          <figcaption>you look lovely</figcaption>
+          <span class="photo-hint">tap to view</span>
+        </figure>
+
+        <figure class="photo-card" onclick="showPhoto(this)">
+          <div class="photo-frame"><img src="photo3.png" alt="Sylvana photo 3"></div>
+          <figcaption>sweet memories</figcaption>
+          <span class="photo-hint">tap to view</span>
+        </figure>
+
+        <figure class="photo-card" onclick="showPhoto(this)">
+          <div class="photo-frame"><img src="photo4.jpg" alt="Sylvana photo 4"></div>
+          <figcaption>your own sunshine</figcaption>
+          <span class="photo-hint">tap to view</span>
+        </figure>
+      </div>
+
+      <div class="nav">
+        <button onclick="goToPage(0)">Back</button>
+        <span class="counter">02 / 06</span>
+        <button onclick="goToPage(2)">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERI 2 -->
+  <section class="page gallery-page" id="gallery2">
+    <div class="page-content">
+      <header class="heading">
+        <p class="eyebrow">Chapter two · more memories</p>
+        <h2>Just The Way You Are</h2>
+        <p class="script">some moments deserve their own space</p>
+      </header>
+
+      <div class="gallery-grid">
+        <figure class="photo-card" onclick="showPhoto(this)">
+          <div class="photo-frame"><img src="photo5.jpg" alt="Sylvana photo 5"></div>
+          <figcaption>keep blooming</figcaption>
+          <span class="photo-hint">tap to view</span>
+        </figure>
+
+        <figure class="photo-card" onclick="showPhoto(this)">
+          <div class="photo-frame"><img src="photo7.png" alt="Sylvana photo 6"></div>
+          <figcaption>sweet little things</figcaption>
+          <span class="photo-hint">tap to view</span>
+        </figure>
+
+        <figure class="photo-card" onclick="showPhoto(this)">
+          <div class="photo-frame"><img src="photo6.png" alt="Sylvana photo 7"></div>
+          <figcaption>simply you</figcaption>
+          <span class="photo-hint">tap to view</span>
+        </figure>
+
+        <figure class="photo-card" onclick="showPhoto(this)">
+          <div class="photo-frame"><img src="photo8.jpg" alt="Sylvana photo 8"></div>
+          <figcaption>a lovely soul</figcaption>
+          <span class="photo-hint">tap to view</span>
+        </figure>
+      </div>
+
+      <div class="nav">
+        <button onclick="goToPage(1)">Back</button>
+        <span class="counter">03 / 06</span>
+        <button onclick="goToPage(3)">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEKA-TEKI -->
+  <section class="page" id="puzzle">
+    <div class="page-content">
+      <div class="puzzle-card">
+        <p class="eyebrow">A little question for you</p>
+        <div class="ornament">— ✧ —</div>
+        <h2>Can You Guess?</h2>
+        <p class="clue">
+          Aku tahu kamu tidak selalu baik-baik saja.
+          Ada hari ketika kamu merasa lelah, rapuh,
+          atau ingin menyerah. Tapi meski begitu,
+          kamu tetap berusaha melangkah.
+          Satu kata untuk menggambarkan dirimu?
+        </p>
+        <input id="answer" type="text" placeholder="Your answer..." autocomplete="off">
+        <br>
+        <button class="submit-button" onclick="checkAnswer()">Submit</button>
+        <p id="feedback"></p>
+      </div>
+      <div class="nav">
+        <button onclick="goToPage(2)">Back</button>
+        <span class="counter">04 / 06</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- AMPLOP -->
+  <section class="page" id="envelopePage">
+    <div class="page-content">
+      <div class="envelope-area">
+        <p class="eyebrow">Something from the heart</p>
+        <h2>A Little Letter For You</h2>
+        <p class="script">there are words waiting inside...</p>
+
+        <div class="envelope" id="envelope" onclick="openLetter()">
+          <div class="env-back"></div>
+          <div class="env-flap"></div>
+          <div class="env-front"></div>
+          <div class="env-seal">♡</div>
+        </div>
+
+        <p class="envelope-hint">tap the envelope to open</p>
+      </div>
+
+      <div class="nav">
+        <button onclick="goToPage(3)">Back</button>
+        <span class="counter">05 / 06</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SURAT DAN WISHES -->
+  <section class="page" id="letterPage">
+    <div class="page-content">
+      <article class="letter-paper">
+        <p class="eyebrow">A letter for someone special</p>
+        <h2>Dear Sylvana,</h2>
+
+        <p>
+          On your special day, I hope you remember how lovely it is to be you.
+          May this new chapter bring you gentle days, brave dreams,
+          unexpected happiness, and countless reasons to smile.
+          Keep growing at your own pace, keep shining in your own way,
+          and never forget how special you are.
+          Happy birthday, beautiful soul. ♡
+        </p>
+
+        <p>
+          Semoga di usia yang baru ini, banyak hal baik datang menghampirimu.
+          May your days be filled with love, peace, beautiful surprises,
+          and dreams that slowly come true.
+        </p>
+
+        <p>
+          Jangan lupa bahagia, jangan berhenti bertumbuh,
+          dan tetap jadi Sylvana yang selalu punya cara sendiri untuk bersinar.
+        </p>
+
+        <p>
+          You don't always have to be strong, Sylvana.
+          It's okay to feel tired, it's okay to fall,
+          and it's okay to ask for a little warmth.
+          I hope life gives you the same kindness that you quietly give to others.
+          Because people who always seem strong also deserve a safe place to feel.
+        </p>
+
+        <p class="ending">Keep blooming, lovely soul. ♡</p>
+        <p class="signature">With love, ♡</p>
+
+        <div class="letter-nav">
+          <button class="open-button" onclick="backToStart()">Back to the Beginning</button>
+        </div>
+      </article>
+
+      <div class="nav"><span class="counter">06 / 06</span></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOTO BESAR SAAT POLAROID DIKLIK -->
+<div id="photoLightbox" onclick="closePhoto()">
+  <button aria-label="Close photo">×</button>
+  <div class="lightbox-frame" onclick="event.stopPropagation()">
+    <img id="largePhoto" src="" alt="Photo preview">
+    <p class="lightbox-caption" id="lightboxCaption">a lovely memory ♡</p>
+  </div>
+</div>
+
+<script>
+const pages = [...document.querySelectorAll(".page")];
+let currentPage = 0;
+let turning = false;
+
+function goToPage(index) {
+  if (index < 0 || index >= pages.length || index === currentPage || turning) return;
+
+  turning = true;
+  const oldPage = pages[currentPage];
+  const newPage = pages[index];
+
+  oldPage.classList.remove("active");
+  oldPage.classList.add("turn-out");
+  newPage.classList.add("active", "turn-in");
+
+  setTimeout(() => {
+    oldPage.classList.remove("turn-out");
+    newPage.classList.remove("turn-in");
+    currentPage = index;
+    turning = false;
+  }, 810);
+}
+
+/* MUSIK MULAI DARI DETIK 10 */
+const music = document.getElementById("music");
+const musicButton = document.getElementById("musicButton");
+let musicStarted = false;
+
+function playFromTen() {
+  if (musicStarted) return;
+
+  function startMusic() {
+    music.currentTime = 10;
+
+    music.play().then(() => {
+      musicStarted = true;
+      musicButton.textContent = "Ⅱ";
+    }).catch(() => {
+      musicButton.textContent = "♫";
+    });
+  }
+
+  if (music.readyState >= 1) {
+    startMusic();
+  } else {
+    music.addEventListener("loadedmetadata", startMusic, { once: true });
+    music.load();
+  }
+}
+
+function openBook() {
+  playFromTen();
+  goToPage(1);
+}
+
+musicButton.addEventListener("click", () => {
+  if (!musicStarted) {
+    playFromTen();
+    return;
+  }
+
+  if (music.paused) music.play().catch(() => {});
+  else music.pause();
+});
+
+music.addEventListener("play", () => musicButton.textContent = "Ⅱ");
+music.addEventListener("pause", () => musicButton.textContent = "♫");
+
+/* TEKA-TEKI */
+function checkAnswer() {
+  const answer = document.getElementById("answer").value.trim().toUpperCase();
+  const feedback = document.getElementById("feedback");
+
+  if (answer === "STRONG") {
+    feedback.textContent = "You got it! You are stronger than you think. ♡";
+    setTimeout(() => goToPage(4), 1100);
+  } else if (answer === "") {
+    feedback.textContent = "Try to guess the word first ♡";
+  } else {
+    feedback.textContent = "Not quite. Think about the clue again ♡";
+  }
+}
+
+document.getElementById("answer").addEventListener("keydown", event => {
+  if (event.key === "Enter") checkAnswer();
+});
+
+/* AMPLOP DAN SURAT */
+function openLetter() {
+  const envelope = document.getElementById("envelope");
+  envelope.classList.add("open");
+
+  setTimeout(() => {
+    goToPage(5);
+    envelope.classList.remove("open");
+  }, 650);
+}
+
+function backToStart() {
+  document.getElementById("answer").value = "";
+  document.getElementById("feedback").textContent = "";
+  goToPage(0);
+}
+
+/* POLAROID BISA DIKLIK */
+function showPhoto(card) {
+  const img = card.querySelector("img");
+  const caption = card.querySelector("figcaption");
+
+  document.getElementById("largePhoto").src = img.src;
+  document.getElementById("lightboxCaption").textContent =
+    caption.textContent + " ♡";
+
+  document.getElementById("photoLightbox").classList.add("show");
+}
+
+function closePhoto() {
+  document.getElementById("photoLightbox").classList.remove("show");
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closePhoto();
+});
+</script>
+
+</body>
+</html>
